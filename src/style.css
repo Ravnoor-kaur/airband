@@ -1,0 +1,49 @@
+:root {
+  --stage: #1d1630;
+  --panel: #2a2143;
+  --text: #f4eefc;
+  --muted: #b9add3;
+  --hand-a: #ffb84d; /* first hand */
+  --hand-b: #5ee0c8; /* second hand */
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--text);
+  background: var(--stage);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
+
+.bar {
+  display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;
+  padding: 0.75rem 1.25rem; background: var(--panel);
+}
+.bar h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.02em; }
+#readout { margin: 0 0 0 auto; color: var(--muted); font-size: 0.9rem; }
+
+#instruments { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+#instruments button {
+  font: inherit; font-size: 0.9rem; color: var(--text); cursor: pointer;
+  background: transparent; border: 1.5px solid #4a3d6b; border-radius: 999px;
+  padding: 0.35rem 0.9rem;
+}
+#instruments button[aria-pressed="true"] { background: var(--hand-a); border-color: var(--hand-a); color: #2a1a00; }
+#instruments button:focus-visible, #start:focus-visible { outline: 3px solid var(--hand-b); outline-offset: 2px; }
+kbd { font: inherit; opacity: 0.6; margin-left: 0.25rem; }
+
+.stage-wrap { position: relative; flex: 1; display: grid; place-items: center; padding: 1rem; }
+#stage { width: 100%; max-width: 1280px; aspect-ratio: 16 / 9; height: auto; border-radius: 12px; background: #000; }
+
+#overlay {
+  position: absolute; inset: 0; display: grid; place-content: center; justify-items: center;
+  gap: 0.75rem; text-align: center; padding: 2rem;
+}
+#overlay[hidden] { display: none; }
+#overlay h2 { margin: 0; font-size: clamp(1.75rem, 4vw, 3rem); }
+#overlay p { margin: 0; max-width: 42ch; color: var(--muted); }
+#start {
+  font: inherit; font-weight: 600; font-size: 1.1rem; cursor: pointer;
+  background: var(--hand-a); color: #2a1a00; border: none; border-radius: 999px;
+  padding: 0.85rem 1.75rem; margin-top: 0.5rem;
+}
+#start:disabled { opacity: 0.6; cursor: wait; }
+#status { min-height: 1.5em; color: var(--hand-b) !important; }
