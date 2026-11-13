@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
   <head>
@@ -5,15 +6,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>AirBand</title>
   </head>
+
   <body>
     <header class="bar">
       <h1>AirBand</h1>
+
       <nav id="instruments" aria-label="Instruments">
         <button data-instrument="drums">Drums <kbd>1</kbd></button>
         <button data-instrument="piano">Piano <kbd>2</kbd></button>
         <button data-instrument="guitar">Guitar <kbd>3</kbd></button>
         <button data-instrument="theremin">Theremin <kbd>4</kbd></button>
       </nav>
+
       <p id="readout" aria-live="polite">Camera off</p>
     </header>
 
@@ -23,11 +27,29 @@
 
       <div id="overlay">
         <h2>Play music with your hands</h2>
-        <p>AirBand follows your hands through the webcam. Video never leaves this computer.</p>
+        <p>
+          AirBand follows your hands through the webcam.
+          Video never leaves this computer.
+        </p>
+
         <button id="start">Start camera and sound</button>
         <p id="status" role="status"></p>
       </div>
     </main>
+
+    <!-- Looper Controls -->
+    <section id="looper-controls">
+      <h2>AirBand Looper</h2>
+
+      <button id="record" disabled>Record</button>
+      <button id="play" disabled>Play</button>
+      <button id="stop" disabled>Stop</button>
+      <button id="clear" disabled>Clear</button>
+
+      <p id="looper-status" role="status">
+        Start the camera to use the looper.
+      </p>
+    </section>
 
     <script type="module" src="/src/main.js"></script>
   </body>

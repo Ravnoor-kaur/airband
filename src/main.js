@@ -1,16 +1,35 @@
 // Main loop: tracking -> gestures -> active instrument -> drawing.
 // Owner: project setup / integration.
+
+import {
+  startRecording,
+  stopRecording,
+  playRecording,
+  stopPlayback,
+  clearRecording,
+  isRecording,
+  isPlaying,
+  getEvents
+} from "./audio/looper.js";
+
+import {
+  playSound,
+  playNote,
+  releaseNote
+} from "./audio/audioEngine.js";
+
 import "./style.css";
 import { HandLandmarker } from "@mediapipe/tasks-vision";
 import { startHandTracker, getHands } from "./tracking/handTracker.js";
 import { smoothHands } from "./tracking/motion.js";
 import { loadGestureModel, getGesture, GESTURE_TO_INSTRUMENT } from "./ml/gestureModel.js";
-import { unlockAudio } from "./audio/audioEngine.js";
+import { startAudio } from "./audio/audioEngine.js";
 import { drawEffects } from "./ui/effects.js";
 import { updateDisplay } from "./ui/display.js";
 import drums from "./instruments/drums.js";
 import piano from "./instruments/piano.js";
 import guitar from "./instruments/guitar.js";
+
 import theremin from "./instruments/theremin.js";
 
 const instruments = { drums, piano, guitar, theremin };
@@ -22,6 +41,14 @@ const ctx = canvas.getContext("2d");
 const overlay = document.querySelector("#overlay");
 const startBtn = document.querySelector("#start");
 const statusEl = document.querySelector("#status");
+// Looper controls
+const recordBtn = document.querySelector("#record");
+const playBtn = document.querySelector("#play");
+const stopBtn = document.querySelector("#stop");
+const clearBtn = document.querySelector("#clear");
+const looperStatus = document.querySelector("#looper-status");
+
+let appReady = false;
 
 let video = null;
 let active = instruments.drums;
@@ -50,14 +77,26 @@ startBtn.addEventListener("click", async () => {
   startBtn.disabled = true;
   statusEl.textContent = "Starting camera and loading hand tracking…";
   try {
-    await unlockAudio(); // browsers only allow sound after a click
+    await startAudio(); // browsers only allow sound after a click
     video = await startHandTracker(document.querySelector("#camera"));
     await loadGestureModel();
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
     overlay.hidden = true;
     active.start();
-    requestAnimationFrame(loop);
+    active.start();
+
+appReady = true;
+
+// Enable looper buttons
+recordBtn.disabled = false;
+playBtn.disabled = false;
+stopBtn.disabled = false;
+clearBtn.disabled = false;
+
+looperStatus.textContent = "Ready to record!";
+
+requestAnimationFrame(loop);
   } catch (err) {
     console.error(err);
     statusEl.textContent = explain(err);
@@ -126,3 +165,110 @@ function explain(err) {
     return "No webcam found. Plug one in or check that no other app is using it, then press Start again.";
   return "Hand tracking didn't load. Run “npm run setup” in the terminal, restart “npm run dev”, then press Start again.";
 }
+
+// Track currently playing theremin note
+let playbackNote = null;
+
+// Handle recorded events during playback
+function handlePlaybackEvent(event) {
+
+  if (event.type === "drum") {
+    playSound(event.value, event.volume ?? 1);
+  }
+
+  else if (event.type === "noteOn") {
+    playbackNote = event.value;
+    playNote(event.value, event.volume ?? 0.8);
+  }
+
+  else if (event.type === "noteOff") {
+    releaseNote(event.value);
+
+    if (playbackNote === event.value) {
+      playbackNote = null;
+    }
+  }
+}
+
+recordBtn.addEventListener("click", () => {
+  if (!appReady) return;
+
+  if (isRecording()) {
+    stopRecording();
+    recordBtn.textContent = "Record";
+    looperStatus.textContent = "Recording stopped.";
+    return;
+  }
+
+  if (playbackNote) {
+    releaseNote(playbackNote);
+    playbackNote = null;
+  }
+
+  startRecording();
+
+  recordBtn.textContent = "Recording...";
+  looperStatus.textContent = "Recording your performance...";
+});
+
+playBtn.addEventListener("click", () => {
+  if (!appReady) return;
+
+  if (isRecording()) {
+    stopRecording();
+  }
+
+  const recordedEvents = getEvents();
+
+  if (recordedEvents.length === 0) {
+    looperStatus.textContent = "No recorded events. Please record first.";
+    recordBtn.textContent = "Record";
+    return;
+  }
+
+  recordBtn.textContent = "Record";
+
+  looperStatus.textContent =
+    `Playing ${recordedEvents.length} recorded events...`;
+
+  playRecording(
+    handlePlaybackEvent,
+    () => {
+      if (playbackNote) {
+        releaseNote(playbackNote);
+        playbackNote = null;
+      }
+
+      looperStatus.textContent = "Playback completed!";
+    }
+  );
+});
+
+stopBtn.addEventListener("click", () => {
+  stopRecording();
+  stopPlayback();
+
+  if (playbackNote) {
+    releaseNote(playbackNote);
+    playbackNote = null;
+  }
+
+  recordBtn.textContent = "Record";
+  looperStatus.textContent = "Recording and playback stopped.";
+});
+
+clearBtn.addEventListener("click", () => {
+  stopRecording();
+  stopPlayback();
+
+  if (playbackNote) {
+    releaseNote(playbackNote);
+    playbackNote = null;
+  }
+
+  clearRecording();
+
+  recordBtn.textContent = "Record";
+  looperStatus.textContent = "Recording cleared.";
+});
+
