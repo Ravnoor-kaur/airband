@@ -13,6 +13,7 @@ import {
 } from "./audio/looper.js";
 
 import {
+  startAudio,
   playSound,
   playNote,
   releaseNote
@@ -77,13 +78,18 @@ startBtn.addEventListener("click", async () => {
   startBtn.disabled = true;
   statusEl.textContent = "Starting camera and loading hand tracking…";
   try {
-    await startAudio(); // browsers only allow sound after a click
+    const audioStarted = await startAudio();
+
+if (!audioStarted) {
+    throw new Error("Audio initialization failed. Please try again.");
+} // browsers only allow sound after a click
+
     video = await startHandTracker(document.querySelector("#camera"));
     await loadGestureModel();
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
     overlay.hidden = true;
-    active.start();
+    
     active.start();
 
 appReady = true;

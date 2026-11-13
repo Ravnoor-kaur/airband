@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 
 import * as Tone from "tone";
 
@@ -7,7 +6,12 @@ const samples = {};
 let audioReady = false;
 let loadingPromise = null;
 
-// Initialize browser audio and load sound samples
+// PolySynth for piano, guitar and other musical notes
+const synth = new Tone.PolySynth(Tone.Synth).toDestination();
+
+/**
+ * Initializes browser audio and loads sound samples.
+ */
 export async function startAudio() {
 
     // Avoid loading samples multiple times
@@ -18,8 +22,13 @@ export async function startAudio() {
 
     loadingPromise = (async () => {
         try {
+            // Unlock browser audio
             await Tone.start();
 
+            // Reduce scheduling delay
+            Tone.getContext().lookAhead = 0;
+
+            // Load drum samples
             samples.snare = new Tone.Player({
                 url: "/sounds/snare.wav"
             }).toDestination();
@@ -36,6 +45,7 @@ export async function startAudio() {
                 url: "/sounds/cymbal.wav"
             }).toDestination();
 
+            // Wait until samples are loaded
             await Tone.loaded();
 
             audioReady = true;
@@ -55,29 +65,12 @@ export async function startAudio() {
     loadingPromise = null;
 
     return result;
-=======
-// Audio engine. Built by Moutushi.
-// TEMPORARY: simple synth drums so the drums can be tested before real samples exist.
-// Moutushi replaces playSound with preloaded samples from /sounds.
-import * as Tone from "tone";
-
-let kit = null;
-
-export async function unlockAudio() {
-    await Tone.start(); // must run inside a click
-    Tone.getContext().lookAhead = 0; // play sounds immediately, no scheduling delay
-    kit = {
-        kick: new Tone.MembraneSynth().toDestination(),
-        snare: new Tone.NoiseSynth({ envelope: { attack: 0.001, decay: 0.15, sustain: 0 } }).toDestination(),
-        hihat: new Tone.MetalSynth({ envelope: { decay: 0.05 }, volume: -18 }).toDestination(),
-        cymbal: new Tone.MetalSynth({ envelope: { decay: 0.8 }, volume: -20 }).toDestination(),
-    };
->>>>>>> 79604d93f4ae7f19bf6578224d9bb8b8d7b4ca16
 }
 
-// Play drum sound
+/**
+ * Plays a drum sound using the loaded samples.
+ */
 export function playSound(name, volume = 1) {
-<<<<<<< HEAD
 
     if (!audioReady) {
         console.warn("Audio is not initialized.");
@@ -93,19 +86,18 @@ export function playSound(name, volume = 1) {
 
     // Restrict volume between 0 and 1
     const safeVolume = Math.max(
-        0.01,
+        0.0001,
         Math.min(1, volume)
     );
 
     player.volume.value = Tone.gainToDb(safeVolume);
 
-    player.start();
+    player.start(Tone.now());
 }
 
-// Create synthesizer
-const synth = new Tone.PolySynth().toDestination();
-
-// Play musical note
+/**
+ * Plays a musical note.
+ */
 export function playNote(note, volume = 0.8) {
 
     if (!audioReady) return;
@@ -115,31 +107,15 @@ export function playNote(note, volume = 0.8) {
         Math.min(1, volume)
     );
 
-    synth.triggerAttack(note, undefined, safeVolume);
-=======
-    const t = Tone.now();
-    if (name === "kick") kit?.kick.triggerAttackRelease("C1", "8n", t, volume);
-    else if (name === "snare") kit?.snare.triggerAttackRelease("16n", t, volume);
-    else if (name === "hihat") kit?.hihat.triggerAttackRelease(400, "32n", t, volume);
-    else if (name === "cymbal") kit?.cymbal.triggerAttackRelease(250, "2n", t, volume);
+    synth.triggerAttack(note, Tone.now(), safeVolume);
 }
 
-export function playNote(note, volume = 1) {
-    // TODO: start a note on the synth
-    console.debug("playNote", note, volume);
->>>>>>> 79604d93f4ae7f19bf6578224d9bb8b8d7b4ca16
-}
-
-// Release musical note
+/**
+ * Releases a previously played musical note.
+ */
 export function releaseNote(note) {
-<<<<<<< HEAD
 
     if (!audioReady) return;
 
-    synth.triggerRelease(note);
+    synth.triggerRelease(note, Tone.now());
 }
-=======
-    // TODO: stop a held note
-    console.debug("releaseNote", note);
-}
->>>>>>> 79604d93f4ae7f19bf6578224d9bb8b8d7b4ca16
