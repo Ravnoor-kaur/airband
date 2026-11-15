@@ -47,3 +47,50 @@ kbd { font: inherit; opacity: 0.6; margin-left: 0.25rem; }
 }
 #start:disabled { opacity: 0.6; cursor: wait; }
 #status { min-height: 1.5em; color: var(--hand-b) !important; }
+
+/* Performance controls reuse AirBand's stage, amber and mint palette. */
+:root { --line: #6f608e; --space: 1rem; }
+[hidden] { display: none !important; }
+button, input { font: inherit; }
+button { min-height: 44px; padding: .6rem 1rem; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--hand-b); }
+button:disabled { opacity: .55; cursor: default; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--hand-b); outline-offset: 3px; }
+button[aria-pressed="true"] { background: var(--hand-a); border-color: var(--hand-a); color: var(--stage); }
+kbd { opacity: 1; }
+.stage-wrap { flex: none; padding: 1rem 1.25rem 0; }
+#stage { max-height: 58vh; width: auto; max-width: 100%; background: var(--stage); border: 1px solid var(--line); touch-action: none; }
+#overlay { margin: 1rem 1.25rem 0; background: rgba(29,22,48,.97); border-radius: 12px; }
+#overlay p { color: var(--muted); line-height: 1.6; }
+#demo { border-color: var(--muted); }
+.performance-controls, #looper-controls { width: min(100%, 1280px); margin: 0 auto; padding: 1rem 1.25rem; }
+.performance-controls h2, #looper-controls h2 { font-size: 1.1rem; margin: .6rem 0; }
+.performance-controls h2 span { font-size: .9rem; font-weight: 400; color: var(--muted); margin-left: .5rem; }
+.performance-controls p, #looper-controls p { max-width: 80ch; font-size: .9rem; line-height: 1.55; margin: .6rem 0; }
+.session-controls, .guitar-actions, #chord-buttons { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem; }
+.session-controls span, .hint { color: var(--muted); font-size: .85rem; }
+#sensitivity-control { display: flex; align-items: center; gap: .65rem; margin-left: auto; font-size: .85rem; }
+#sensitivity { width: 120px; accent-color: var(--hand-b); }
+#piano-keys { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: .3rem; }
+.piano-key { padding: .6rem .2rem; border-radius: 5px; background: var(--text); color: var(--stage); font-size: .8rem; touch-action: none; }
+.piano-key.black { background: var(--panel); color: var(--text); }
+.piano-key.sounding { background: var(--hand-b); color: var(--stage); }
+#looper-controls { border-top: 1px solid var(--line); }
+#looper-controls button { margin: .2rem .3rem .2rem 0; }
+#record { border-color: var(--hand-a); }
+#status { color: var(--hand-b); }
+@media (max-width: 700px) {
+  .bar { gap: .65rem; padding: .75rem; }
+  #readout { width: 100%; margin: 0; font-size: .75rem; }
+  #instruments { gap: .3rem; }
+  #instruments button { padding: .35rem .65rem; }
+  .stage-wrap { padding: .75rem .75rem 0; }
+  #stage { width: 100%; max-height: none; }
+  #overlay { position: relative; margin: 0; padding: 1.5rem .75rem; width: 100%; }
+  .stage-wrap:has(#overlay:not([hidden])) #stage { display: none; }
+  .performance-controls, #looper-controls { padding: .75rem; }
+  #piano-keys { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  #sensitivity-control { margin-left: 0; }
+  .performance-controls h2 span { display: block; margin: .25rem 0 0; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

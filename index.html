@@ -18,11 +18,11 @@
         <button data-instrument="theremin">Theremin <kbd>4</kbd></button>
       </nav>
 
-      <p id="readout" aria-live="polite">Camera off</p>
+      <p id="readout">Camera off</p>
     </header>
 
     <main class="stage-wrap">
-      <canvas id="stage"></canvas>
+      <canvas id="stage" width="1280" height="720" role="img" aria-label="Live instrument stage. Use the accessible controls below or keyboard shortcuts to play."></canvas>
       <video id="camera" playsinline muted hidden></video>
 
       <div id="overlay">
@@ -33,9 +33,37 @@
         </p>
 
         <button id="start">Start camera and sound</button>
-        <p id="status" role="status"></p>
+        <button id="demo">Play without camera</button>
       </div>
     </main>
+
+    <section class="performance-controls" aria-label="Performance controls">
+      <div class="session-controls">
+        <button id="enable-camera">Enable camera</button>
+        <button id="gesture-switch" aria-pressed="false" disabled>Arm gesture switch</button>
+        <label id="sensitivity-control" hidden>Sensitivity
+          <input id="sensitivity" type="range" min="0" max="100" value="54" />
+        </label>
+        <span>Stop all notes: <kbd>Esc</kbd></span>
+      </div>
+      <p id="status" role="status">Choose camera or keyboard to start playing.</p>
+      <div id="piano-controls" hidden>
+        <h2>Piano <span>C4–B4</span></h2>
+        <p>Hold keys A W S E D F T G Y H U J, or press the notes below. With a camera, straighten your fingers, then curl them over a key.</p>
+        <div id="piano-keys" role="group" aria-label="Piano notes"></div>
+      </div>
+      <div id="guitar-controls" hidden>
+        <h2>Guitar <span>Four chords, both directions</span></h2>
+        <p>Select a chord with Z X C V. Use ↑ / ↓ to strum, click the strings (Shift-click for up), or move your right index finger across the string area.</p>
+        <div class="guitar-actions">
+          <div id="chord-buttons" role="group" aria-label="Guitar chords"></div>
+          <button id="strum-down">↓ Strum down</button>
+          <button id="strum-up">↑ Strum up</button>
+        </div>
+        <p id="chord-readout" role="status"></p>
+        <p class="hint">Chord gestures await the team’s trained model. Keyboard chord selection works with camera strumming.</p>
+      </div>
+    </section>
 
     <!-- Looper Controls -->
     <section id="looper-controls">
@@ -47,7 +75,7 @@
       <button id="clear" disabled>Clear</button>
 
       <p id="looper-status" role="status">
-        Start the camera to use the looper.
+        Start sound to use the looper. A camera is optional.
       </p>
     </section>
 
