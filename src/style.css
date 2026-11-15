@@ -94,3 +94,31 @@ kbd { opacity: 1; }
   .performance-controls h2 span { display: block; margin: .25rem 0 0; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Easy Mode adds finger-to-note feedback without changing Classic geometry. */
+#mode-controls { margin: 0 0 1rem; padding: .7rem 1rem; border: 1px solid var(--line); border-radius: 10px; }
+#mode-controls legend { padding: 0 .4rem; font-weight: 600; }
+#mode-controls button { margin: .2rem .4rem .2rem 0; }
+#mode-hint { display: inline-block; color: var(--muted); font-size: .85rem; margin: .3rem 0; }
+.hand-layouts { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+.hand-layouts section { min-width: 0; background: var(--panel); padding: .8rem 1rem; border-radius: 10px; }
+.hand-layouts h3 { font-size: 1rem; margin: 0 0 .7rem; }
+.hand-layouts ul { display: flex; gap: .4rem; padding: 0; margin: 0; list-style: none; }
+.hand-layouts li { flex: 1; min-width: 0; padding: .55rem .2rem; text-align: center; border: 1px solid var(--line); border-radius: 16px 16px 6px 6px; }
+.hand-layouts li > span { display: block; font-size: .75rem; }
+.hand-layouts strong { display: block; font-size: 1.2rem; margin: .35rem 0; }
+.hand-layouts .finger-state { color: var(--muted); font-size: .7rem; }
+.hand-layouts li[data-state="curled"] { background: var(--hand-b); color: var(--stage); border-color: var(--hand-b); }
+.hand-layouts li[data-state="curled"] .finger-state { color: var(--stage); }
+#calibration-controls { margin: 1rem 0; border-block: 1px solid var(--line); padding: .75rem 0; }
+#calibration-controls summary { cursor: pointer; width: fit-content; min-height: 32px; padding: .3rem 0; }
+#calibration-controls summary:focus-visible { outline: 3px solid var(--hand-b); outline-offset: 3px; }
+#calibration-controls button { margin: .2rem .3rem .2rem 0; }
+#calibration-progress { display: block; width: min(100%, 400px); margin: .75rem 0; accent-color: var(--hand-b); }
+#active-notes { color: var(--hand-b); }
+@media (max-width: 900px) { .hand-layouts { grid-template-columns: 1fr; } }
+@media (max-width: 440px) {
+  .hand-layouts section { padding: .75rem .5rem; }
+  .hand-layouts ul { gap: .25rem; }
+  #mode-controls { padding: .5rem; }
+}

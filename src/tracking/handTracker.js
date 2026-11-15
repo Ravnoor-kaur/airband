@@ -2,14 +2,17 @@
 // Each hand: { side: "Left" | "Right", score, points: [{x, y, z} x 21] }
 // x and y go from 0 to 1 and are already mirrored to match the screen.
 import { FilesetResolver, HandLandmarker } from "@mediapipe/tasks-vision";
+import { normalizeHands } from './handIdentity.js';
 
 let landmarker = null;
 let video = null;
 let lastVideoTime = -1;
 let lastHands = [];
 let lastDetection = -Infinity;
+let generation = 0;
 
 export function stopHandTracker() {
+  generation++;
   video?.srcObject?.getTracks().forEach(track => track.stop());
   if (video) video.srcObject = null;
   landmarker?.close();
@@ -19,28 +22,41 @@ export function stopHandTracker() {
 export async function startHandTracker(videoEl) {
   stopHandTracker();
   video = videoEl;
+  const request = generation;
+  let pendingLandmarker = null;
+  function checkCurrent() {
+    if (request !== generation) throw new DOMException('Camera start cancelled', 'AbortError');
+  }
   try {
-    video.srcObject = await navigator.mediaDevices.getUserMedia({
+    const stream = await navigator.mediaDevices.getUserMedia({
       video: { width: 1280, height: 720, facingMode: "user" },
       audio: false,
     });
-    await video.play();
+    if (request !== generation) { stream.getTracks().forEach(track => track.stop()); checkCurrent(); }
+    videoEl.srcObject = stream;
+    await videoEl.play();
+    checkCurrent();
 
     // Files are copied into public/mediapipe by "npm run setup", so this works offline.
     const vision = await FilesetResolver.forVisionTasks("/mediapipe/wasm");
+    checkCurrent();
     const options = (delegate) => ({
       baseOptions: { modelAssetPath: "/mediapipe/hand_landmarker.task", delegate },
       runningMode: "VIDEO",
       numHands: 2,
     });
     try {
-      landmarker = await HandLandmarker.createFromOptions(vision, options("GPU"));
+      pendingLandmarker = await HandLandmarker.createFromOptions(vision, options("GPU"));
     } catch {
-      landmarker = await HandLandmarker.createFromOptions(vision, options("CPU"));
+      checkCurrent();
+      pendingLandmarker = await HandLandmarker.createFromOptions(vision, options("CPU"));
     }
+    checkCurrent();
+    landmarker = pendingLandmarker;
     return video;
   } catch (error) {
-    stopHandTracker();
+    pendingLandmarker?.close();
+    if (request === generation) stopHandTracker();
     throw error;
   }
 }
@@ -53,17 +69,6 @@ export function getHands(now) {
   lastDetection = now;
 
   const result = landmarker.detectForVideo(video, now);
-  const handedness = result.handedness ?? result.handednesses ?? [];
-
-  lastHands = result.landmarks.map((points, i) => {
-    const label = handedness[i]?.[0]?.categoryName ?? "Unknown";
-    return {
-      // MediaPipe labels hands as if the image were mirrored; ours isn't, so swap.
-      // Check this on day 1: raise your right hand and confirm it says "Right".
-      side: label === "Left" ? "Right" : label === "Right" ? "Left" : label,
-      score: handedness[i]?.[0]?.score ?? 0,
-      points: points.map((p) => ({ x: 1 - p.x, y: p.y, z: p.z })),
-    };
-  });
+  lastHands = normalizeHands(result, now, video.videoWidth / video.videoHeight || 1);
   return lastHands;
 }

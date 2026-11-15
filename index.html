@@ -38,6 +38,12 @@
     </main>
 
     <section class="performance-controls" aria-label="Performance controls">
+      <fieldset id="mode-controls" hidden>
+        <legend>Webcam controls</legend>
+        <button data-mode="easy" aria-pressed="true">Easy Mode</button>
+        <button data-mode="classic" aria-pressed="false">Classic Mode</button>
+        <span id="mode-hint">Play anywhere in view.</span>
+      </fieldset>
       <div class="session-controls">
         <button id="enable-camera">Enable camera</button>
         <button id="gesture-switch" aria-pressed="false" disabled>Arm gesture switch</button>
@@ -48,20 +54,35 @@
       </div>
       <p id="status" role="status">Choose camera or keyboard to start playing.</p>
       <div id="piano-controls" hidden>
-        <h2>Piano <span>C4–B4</span></h2>
-        <p>Hold keys A W S E D F T G Y H U J, or press the notes below. With a camera, straighten your fingers, then curl them over a key.</p>
+        <h2>Piano <span id="piano-range">Ten fingers, C4–E5</span></h2>
+        <p id="piano-instructions">Hold your palms toward the camera. Curl a finger to play; straighten it to stop. No need to aim at keys.</p>
+        <div id="hand-layouts" class="hand-layouts" aria-label="Finger note assignments"></div>
+        <p id="active-notes" role="status">Active notes: none</p>
+        <details id="calibration-controls">
+          <summary>Optional finger calibration</summary>
+          <p>Capture open hands, then curled fingers. Defaults work without calibration.</p>
+          <button id="calibrate">Calibrate fingers</button>
+          <button id="capture-curls" hidden>Capture curls</button>
+          <button id="cancel-calibration" hidden>Cancel calibration</button>
+          <button id="reset-calibration">Reset calibration</button>
+          <progress id="calibration-progress" max="1" value="0" aria-label="Calibration capture progress" hidden></progress>
+          <p id="calibration-status" role="status">Optional: tune finger curls to your hands.</p>
+        </details>
+        <p class="hint">Keyboard and mouse: hold A W S E D F T G Y H U J for C4–B4, or press the notes below.</p>
         <div id="piano-keys" role="group" aria-label="Piano notes"></div>
       </div>
       <div id="guitar-controls" hidden>
         <h2>Guitar <span>Four chords, both directions</span></h2>
-        <p>Select a chord with Z X C V. Use ↑ / ↓ to strum, click the strings (Shift-click for up), or move your right index finger across the string area.</p>
+        <p id="guitar-instructions">Left hand: show 1, 2, 3 or 4 fingers for C, G, Am or F. Right hand: strum up or down anywhere in view.</p>
         <div class="guitar-actions">
           <div id="chord-buttons" role="group" aria-label="Guitar chords"></div>
           <button id="strum-down">↓ Strum down</button>
           <button id="strum-up">↑ Strum up</button>
         </div>
         <p id="chord-readout" role="status"></p>
-        <p class="hint">Chord gestures await the team’s trained model. Keyboard chord selection works with camera strumming.</p>
+        <p id="guitar-tracking">Left hand: not tracked. Right hand: not tracked.</p>
+        <p class="hint">Z X C V select chords. ↑ / ↓ strum. Click the strings for down; Shift-click for up. Manual chords work with webcam strumming.</p>
+        <p id="classic-guitar-note" class="hint" hidden>Classic chord gestures await the trained model; use Z X C V meanwhile.</p>
       </div>
     </section>
 

@@ -17,6 +17,7 @@ const valid = p => p && Number.isFinite(p.x) && Number.isFinite(p.y);
 
 export function createPiano(output, options = {}) {
   const config = { pressDepth: 0.018, releaseDepth: 0.005, debounceMs: 45, gapMs: 200, ...options };
+  const allowedNotes = new Set([...NOTES, ...(options.extraNotes ?? [])]);
   const fingers = new Map(), sources = new Map(), activeNotes = new Set();
   let running = false;
   function release(source) {
@@ -26,7 +27,7 @@ export function createPiano(output, options = {}) {
     if (![...sources.values()].includes(note)) { activeNotes.delete(note); output.noteOff(note); }
   }
   function press(source, note) {
-    if (!running || !NOTES.includes(note) || sources.get(source) === note) return;
+    if (!running || !allowedNotes.has(note) || sources.get(source) === note) return;
     release(source); sources.set(source, note);
     if (!activeNotes.has(note)) { activeNotes.add(note); output.noteOn(note, 0.7); }
   }

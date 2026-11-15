@@ -27,12 +27,12 @@ export function smoothHands(hands) {
   const out = hands.map((hand) => {
     const prev = previous.get(hand.side);
     const points = prev
-      ? hand.points.map((p, i) => ({
+      ? (hand.points ?? []).map((p, i) => !p || !prev[i] ? p : ({
           x: prev[i].x + SMOOTHING * (p.x - prev[i].x),
           y: prev[i].y + SMOOTHING * (p.y - prev[i].y),
           z: prev[i].z + SMOOTHING * (p.z - prev[i].z),
         }))
-      : hand.points;
+      : (hand.points ?? []);
     previous.set(hand.side, points);
     seen.add(hand.side);
     return { ...hand, points };
