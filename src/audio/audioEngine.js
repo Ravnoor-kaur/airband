@@ -1,59 +1,47 @@
-
 import * as Tone from "tone";
-
-const samples = {};
 
 let audioReady = false;
 let loadingPromise = null;
-
-// PolySynth for piano, guitar and other musical notes
-const synth = new Tone.PolySynth(Tone.Synth).toDestination();
+let kit = null;
+let synth = null;
 
 /**
- * Initializes browser audio and loads sound samples.
+ * Initializes browser audio and creates the instruments.
  */
 export async function startAudio() {
-
-    // Avoid loading samples multiple times
     if (audioReady) return true;
-
-    // Avoid duplicate initialization requests
     if (loadingPromise) return loadingPromise;
 
     loadingPromise = (async () => {
         try {
-            // Unlock browser audio
+            // Unlock browser audio (must run inside a click)
             await Tone.start();
 
-            // Reduce scheduling delay
+            // Play sounds immediately, no scheduling delay
             Tone.getContext().lookAhead = 0;
 
-            // Load drum samples
-            samples.snare = new Tone.Player({
-                url: "/sounds/snare.wav"
-            }).toDestination();
+            // Synth drums: no sound files to load, short hits only
+            kit = {
+                kick: new Tone.MembraneSynth().toDestination(),
+                snare: new Tone.NoiseSynth({
+                    envelope: { attack: 0.001, decay: 0.15, sustain: 0 },
+                }).toDestination(),
+                hihat: new Tone.MetalSynth({
+                    envelope: { decay: 0.05 },
+                    volume: -18,
+                }).toDestination(),
+                cymbal: new Tone.MetalSynth({
+                    envelope: { decay: 0.8 },
+                    volume: -20,
+                }).toDestination(),
+            };
 
-            samples.kick = new Tone.Player({
-                url: "/sounds/kick.wav"
-            }).toDestination();
-
-            samples.hihat = new Tone.Player({
-                url: "/sounds/hihat.wav"
-            }).toDestination();
-
-            samples.cymbal = new Tone.Player({
-                url: "/sounds/cymbal.wav"
-            }).toDestination();
-
-            // Wait until samples are loaded
-            await Tone.loaded();
+            // PolySynth for piano, guitar and other musical notes
+            synth = new Tone.PolySynth(Tone.Synth).toDestination();
 
             audioReady = true;
-
             console.log("AirBand audio ready!");
-
             return true;
-
         } catch (error) {
             console.error("Audio initialization failed:", error);
             return false;
@@ -61,61 +49,38 @@ export async function startAudio() {
     })();
 
     const result = await loadingPromise;
-
     loadingPromise = null;
-
     return result;
 }
 
 /**
- * Plays a drum sound using the loaded samples.
+ * Plays a drum sound.
  */
 export function playSound(name, volume = 1) {
+    if (!audioReady) return;
 
-    if (!audioReady) {
-        console.warn("Audio is not initialized.");
-        return;
-    }
+    const v = Math.max(0.05, Math.min(1, volume));
+    const t = Tone.now();
 
-    const player = samples[name];
-
-    if (!player) {
-        console.warn(`Sound not found: ${name}`);
-        return;
-    }
-
-    // Restrict volume between 0 and 1
-    const safeVolume = Math.max(
-        0.0001,
-        Math.min(1, volume)
-    );
-
-    player.volume.value = Tone.gainToDb(safeVolume);
-
-    player.start(Tone.now());
+    if (name === "kick") kit.kick.triggerAttackRelease("C1", "8n", t, v);
+    else if (name === "snare") kit.snare.triggerAttackRelease("16n", t, v);
+    else if (name === "hihat") kit.hihat.triggerAttackRelease(400, "32n", t, v);
+    else if (name === "cymbal") kit.cymbal.triggerAttackRelease(250, "2n", t, v);
+    else console.warn(`Sound not found: ${name}`);
 }
 
 /**
  * Plays a musical note.
  */
 export function playNote(note, volume = 0.8) {
-
     if (!audioReady) return;
-
-    const safeVolume = Math.max(
-        0,
-        Math.min(1, volume)
-    );
-
-    synth.triggerAttack(note, Tone.now(), safeVolume);
+    synth.triggerAttack(note, Tone.now(), Math.max(0, Math.min(1, volume)));
 }
 
 /**
  * Releases a previously played musical note.
  */
 export function releaseNote(note) {
-
     if (!audioReady) return;
-
     synth.triggerRelease(note, Tone.now());
 }
