@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AirBand Gesture Recorder</title>
+    <style>
+      :root { font-family: system-ui, sans-serif; color: #f4eefc; background: #1d1630; }
+      * { box-sizing: border-box; }
+      body { margin: 0; padding: 1.5rem; }
+      main { max-width: 1100px; margin: auto; }
+      h1 { margin: 0 0 0.5rem; }
+      p { color: #b9add3; }
+      .layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr); gap: 1.5rem; }
+      video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #09070f; border-radius: 12px; transform: scaleX(-1); }
+      .panel { padding: 1.25rem; background: #2a2143; border-radius: 12px; }
+      label { display: block; margin: 0 0 0.35rem; font-weight: 600; }
+      input, select, button { font: inherit; }
+      input, select { width: 100%; padding: 0.6rem; margin-bottom: 1rem; border: 1px solid #806f9e; border-radius: 6px; }
+      button { padding: 0.65rem 1rem; margin: 0 0.4rem 0.5rem 0; border: 0; border-radius: 6px; background: #ffb84d; color: #2a1a00; font-weight: 600; cursor: pointer; }
+      button:disabled { opacity: 0.5; cursor: default; }
+      button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #5ee0c8; outline-offset: 2px; }
+      #status { min-height: 1.5em; }
+      #counts { columns: 2; padding-left: 1.5rem; }
+      #counts li { break-inside: avoid; margin-bottom: 0.35rem; }
+      @media (max-width: 700px) { .layout { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>AirBand Gesture Recorder</h1>
+      <p>Record one hand at a time. Each sample keeps its participant ID for person-level test splits. Video stays on this device.</p>
+      <div class="layout">
+        <div>
+          <video id="camera" playsinline muted aria-label="Mirrored webcam preview"></video>
+          <p id="status" role="status" aria-live="polite">Camera off</p>
+          <p id="hand-status" aria-live="polite"></p>
+        </div>
+        <div class="panel">
+          <label for="participant">Participant ID</label>
+          <input id="participant" type="text" autocomplete="off" placeholder="e.g. participant-01" required />
+          <label for="gesture">Gesture</label>
+          <select id="gesture"></select>
+          <div>
+            <button id="start" type="button">Start camera</button>
+            <button id="capture" type="button" disabled>Capture</button>
+            <button id="download" type="button" disabled>Download gestures.json</button>
+          </div>
+          <h2>Samples by gesture</h2>
+          <ul id="counts"></ul>
+        </div>
+      </div>
+    </main>
+    <script type="module" src="./recorder.js"></script>
+  </body>
+</html>
