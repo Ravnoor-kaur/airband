@@ -24,7 +24,6 @@ import { HandLandmarker } from "@mediapipe/tasks-vision";
 import { startHandTracker, getHands } from "./tracking/handTracker.js";
 import { smoothHands } from "./tracking/motion.js";
 import { loadGestureModel, getGesture, GESTURE_TO_INSTRUMENT } from "./ml/gestureModel.js";
-import { startAudio } from "./audio/audioEngine.js";
 import { drawEffects } from "./ui/effects.js";
 import { updateDisplay } from "./ui/display.js";
 import drums from "./instruments/drums.js";
