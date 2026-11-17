@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AirBand integration checks</title></head>
+<body>
+  <section style="padding:1rem" aria-label="Integration checks">
+    <h1>AirBand browser integration checks</h1>
+    <p>Runs synthetic hands and real app controls through the shared audio and looper. No camera access. Sound may play briefly.</p>
+    <button id="run-checks" disabled>Run integration checks</button>
+    <pre id="check-results" role="status">Loading app…</pre>
+  </section>
+  <script type="module" src="./browser-smoke.js"></script>
+</body>
+</html>

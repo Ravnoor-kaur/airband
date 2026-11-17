@@ -27,7 +27,7 @@ let debug = false;
 let debugInfo = [];
 
 window.addEventListener("keydown", (e) => {
-    if (e.key.toLowerCase() === "d") {
+    if (e.key.toLowerCase() === "d" && e.shiftKey && !e.repeat) {
         debug = !debug;
     }
 });

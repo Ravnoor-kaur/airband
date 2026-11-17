@@ -7,12 +7,13 @@ export function showHit(x, y, color = "#ffb84d") {
   hits.push({ x, y, color, born: performance.now() });
 }
 
-export function drawEffects(ctx, now) {
+export function drawEffects(ctx, now, reducedMotion = false) {
   const { width: w, height: h } = ctx.canvas;
   for (let i = hits.length - 1; i >= 0; i--) {
     const hit = hits[i];
     const t = (now - hit.born) / LIFETIME;
     if (t >= 1) { hits.splice(i, 1); continue; }
+    if (reducedMotion) continue;
     ctx.globalAlpha = 1 - t;
     ctx.strokeStyle = hit.color;
     ctx.lineWidth = 4;

@@ -11,14 +11,13 @@ const state = {
 export function updateDisplay(data = {}) {
   Object.assign(state, data);
 
-  const statusEl = document.querySelector("#status");
+  const statusEl = document.querySelector("#readout");
 
   if (!statusEl) return;
 
   statusEl.textContent =
-    `Instrument: ${state.instrument} | ` +
+    `${state.camera ? 'Camera on' : 'Camera off'} | ` +
     `Hands: ${state.hands} | ` +
     `FPS: ${Math.round(state.fps)} | ` +
-    `Recording: ${state.recording ? "ON" : "OFF"} | ` +
-    `Loops: ${state.loopCount}/4`;
+    `Recording: ${state.recording ? "ON" : "OFF"}`;
 }
