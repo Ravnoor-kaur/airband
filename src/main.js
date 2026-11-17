@@ -1,6 +1,6 @@
 // Main loop: tracking -> deliberate gesture routing -> instrument -> drawing.
-import { startRecording, stopRecording, playRecording, stopPlayback, clearRecording,
-  isRecording, isPlaying, getEvents } from './audio/looper.js';
+import { startRecording, stopRecording, playRecording, stopPlayback, clearLoops,
+  isRecording, isPlaying, getLoopCount } from './audio/looper.js';
 import { startAudio, playSound, playNote, releaseNote } from './audio/audioEngine.js';
 import { createNotePlayback } from './audio/notePlayback.js';
 import './style.css';
@@ -192,12 +192,12 @@ recordBtn.addEventListener('click', () => {
 playBtn.addEventListener('click', () => {
   if (!appReady || isPlaying()) return;
   resetLive(); stopRecording(); disarm(); recordBtn.textContent = 'Record';
-  if (!getEvents().length) { looperStatus.textContent = 'Record a performance first.'; return; }
+  if (!getLoopCount()) { looperStatus.textContent = 'Record a performance first.'; return; }
   looperStatus.textContent = 'Playing your take. Live input is paused.';
   playRecording(playback.handle, () => { playback.releaseAll(); resetLive(); looperStatus.textContent = 'Playback completed.'; });
 });
 stopBtn.addEventListener('click', panic);
-clearBtn.addEventListener('click', () => { panic(); clearRecording(); looperStatus.textContent = 'Recording cleared.'; });
+clearBtn.addEventListener('click', () => { panic(); clearLoops(); looperStatus.textContent = 'Recording cleared.'; });
 window.addEventListener('blur', panic);
 document.addEventListener('visibilitychange', () => { if (document.hidden) panic(); });
 window.addEventListener('pagehide', () => { panic(); stopCamera(); });
