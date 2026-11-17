@@ -5,6 +5,7 @@ const state = {
   hands: 0,
   fps: 0,
   recording: false,
+  loopCount: 0
 };
 
 export function updateDisplay(data = {}) {
@@ -18,5 +19,6 @@ export function updateDisplay(data = {}) {
     `Instrument: ${state.instrument} | ` +
     `Hands: ${state.hands} | ` +
     `FPS: ${Math.round(state.fps)} | ` +
-    `Recording: ${state.recording ? "ON" : "OFF"}`;
+    `Recording: ${state.recording ? "ON" : "OFF"} | ` +
+    `Loops: ${state.loopCount}/4`;
 }

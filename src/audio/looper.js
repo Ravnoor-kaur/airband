@@ -1,5 +1,9 @@
+// src/audio/looper.js
 
-const events = [];
+const MAX_LOOPS = 4;
+
+const loops = [];
+let currentRecording = [];
 
 let recording = false;
 let recordStart = 0;
@@ -7,38 +11,56 @@ let recordStart = 0;
 let playing = false;
 let playbackTimers = [];
 
-// Start a fresh recording
+// Start recording a new loop
 export function startRecording() {
-  stopPlayback();
+  if (loops.length >= MAX_LOOPS) {
+    console.warn("Maximum loop count reached");
+    return false;
+  }
 
-  events.length = 0;
+  currentRecording = [];
   recording = true;
   recordStart = performance.now();
+
+  return true;
 }
 
-// Stop recording
+// Stop recording and save loop
 export function stopRecording() {
+  if (!recording) return;
+
   recording = false;
+
+  if (currentRecording.length > 0) {
+    loops.push([...currentRecording]);
+  }
 }
 
-// Check recording status
+// Recording status
 export function isRecording() {
   return recording;
 }
 
-// Check playback status
+// Playback status
 export function isPlaying() {
   return playing;
 }
 
-// Clear recorded events
-export function clearRecording() {
-  stopPlayback();
-  recording = false;
-  events.length = 0;
+// Number of stored loops
+export function getLoopCount() {
+  return loops.length;
 }
 
-// Record an event with optional volume
+// Remove all loops
+export function clearLoops() {
+  stopPlayback();
+
+  recording = false;
+  currentRecording = [];
+  loops.length = 0;
+}
+
+// Record an event
 export function recordEvent(type, value, volume) {
   if (!recording) return;
 
@@ -52,15 +74,15 @@ export function recordEvent(type, value, volume) {
     event.volume = volume;
   }
 
-  events.push(event);
+  currentRecording.push(event);
 }
 
-// Get recorded events
-export function getEvents() {
-  return [...events];
+// All saved loops
+export function getLoops() {
+  return loops;
 }
 
-// Stop playback and clear pending timers
+// Stop playback
 export function stopPlayback() {
   playbackTimers.forEach(timer => clearTimeout(timer));
 
@@ -68,36 +90,38 @@ export function stopPlayback() {
   playing = false;
 }
 
-// Play recorded events
+// Play all loops together (layering)
 export function playRecording(callback, onComplete) {
-  if (events.length === 0 || playing) return;
+  if (loops.length === 0 || playing) return;
 
-  stopRecording();
   playing = true;
 
-  const lastEventTime = Math.max(
-    ...events.map(event => event.time)
-  );
+  let longestTime = 0;
 
-  for (const event of events) {
-    const timer = setTimeout(() => {
-      if (playing) {
-        callback(event);
+  for (const loop of loops) {
+    for (const event of loop) {
+      const timer = setTimeout(() => {
+        if (playing) {
+          callback(event);
+        }
+      }, event.time);
+
+      playbackTimers.push(timer);
+
+      if (event.time > longestTime) {
+        longestTime = event.time;
       }
-    }, event.time);
-
-    playbackTimers.push(timer);
+    }
   }
 
-  // Finish after the last recorded event
   const finishTimer = setTimeout(() => {
-    playbackTimers = [];
     playing = false;
+    playbackTimers = [];
 
     if (onComplete) {
       onComplete();
     }
-  }, lastEventTime + 50);
+  }, longestTime + 100);
 
   playbackTimers.push(finishTimer);
 }
